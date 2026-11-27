@@ -1,5 +1,5 @@
 import { openDeskFilter } from "./desk/desk_filter.js";
-import { setWorkspaceMode } from "./directory/file_explorer.js"
+import { setWorkspaceMode } from "./desk/desk_file.js";
 
 const menuButton = document.getElementById(
     "choose_operation"
