@@ -1,5 +1,5 @@
 import * as monaco from "monaco-editor";
-import { editor } from "../main.js"
+import { editor, getLspClient } from "../main.js";
 
 let currentFile = null;
 let isSaving = false;
@@ -25,9 +25,6 @@ export async function openFile(item) {
             file = await item.handle.getFile();
             content = await file.text();
         }
-        
-        
-        
 
         // 判斷副檔名
         const extension = item.name.split(".").pop().toLowerCase();
@@ -45,17 +42,45 @@ export async function openFile(item) {
 
         const language = languageMap[extension] || "plaintext";
 
-        // 更新 Monaco 內容
-        const model = monaco.editor.createModel(
-            content,
-            language
+        // 建立含有真實 file:// URI 的 model，讓 LSP 能夠辨識
+        const fileUri = monaco.Uri.parse(
+            "file:///" + (item.path ?? item.name).replace(/\\/g, "/")
         );
+
+        // 若相同 URI 的 model 已存在則重用，否則建立新的
+        let model = monaco.editor.getModel(fileUri);
+        if (!model) {
+            model = monaco.editor.createModel(content, language, fileUri);
+        } else {
+            // 更新既有 model 的內容
+            model.setValue(content);
+            monaco.editor.setModelLanguage(model, language);
+        }
+
+        const lspClient = getLspClient();
+
+        // 切換前先通知 LSP 關閉舊檔案
+        if (lspClient?.isOpen() && currentFile) {
+            const prevModel = editor.getModel();
+            if (prevModel) {
+                lspClient.didClose(prevModel.uri.toString());
+            }
+        }
 
         editor.setModel(model);
         currentFile = item;
-
-        monaco.editor.setModelLanguage(model, language);
         editor.focus();
+
+        // 通知 LSP 開啟新檔案
+        if (lspClient?.isOpen() && language === "elixir") {
+            lspClient.didOpen(
+                fileUri.toString(),
+                "elixir",
+                model.getVersionId(),
+                content
+            );
+        }
+
         console.log("已開啟檔案：", item.path || item.name);
         return content;
 
