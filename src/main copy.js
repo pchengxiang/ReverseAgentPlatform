@@ -4,8 +4,7 @@
 import * as monaco from "monaco-editor";
 
 // 1️⃣ 取得 CommonJS 匯出的物件
-import LspClientModule from "./lsp_client.js";   // ← 注意是 default import
-const { LspClient, monacoRangeToLspRange } = LspClientModule;
+import { LspClient, monacoRangeToLspRange } from "./lsp_client.js";
 
 // 2️⃣ 建立 Monaco 編輯器（你已經有這段，保留不變）
 const editorElement = document.getElementById("monaco-editor");
@@ -27,7 +26,7 @@ end`,
   // ─── 建立客戶端（url/rootUri 如有需要自行調整) ────────
   const client = new LspClient({
     // Phoenix socket 端點（若你改成別的埠或 host，請一起改）
-    url: "ws://localhost:4000/socket/websocket?vsn=2.0.0",
+    url: "ws://localhost:7000/socket/websocket?vsn=2.0.0",
     // 後端會把這個 URI 當成工作目錄根目錄
     rootUri: "file:///workspace",
     // 其他 LSP 客戶端可自行傳入的能力（目前用預設即可）

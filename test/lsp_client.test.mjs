@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import pkg from "../src/lsp_client.js";
-const { LspClient, monacoRangeToLspRange } = pkg;
+import { LspClient, monacoRangeToLspRange } from "../src/lsp_client.js";
 
 class MockWebSocket {
   constructor(url) {

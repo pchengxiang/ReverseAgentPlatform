@@ -1,5 +1,6 @@
 import { openDeskFilter } from "./desk/desk_filter.js";
 import { setWorkspaceMode } from "./desk/desk_file.js";
+import { promptCreateProjectFile } from "./directory/load_project.js";
 
 const menuButton = document.getElementById(
     "choose_operation"
@@ -105,7 +106,7 @@ function handleWorkspaceAction(action) {
             break;
 
         case "new-project-file":
-            console.log("新增專案檔案");
+            promptCreateProjectFile();
             break;
 
         case "filter-settings":

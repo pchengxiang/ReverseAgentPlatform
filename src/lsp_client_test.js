@@ -1,4 +1,4 @@
-const { LspClient } = require("./lsp_client.js");
+import { LspClient } from "./lsp_client.js";
 
 (async () => {
   const c = new LspClient();

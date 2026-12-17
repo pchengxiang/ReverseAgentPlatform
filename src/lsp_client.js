@@ -26,7 +26,7 @@ function monacoRangeToLspRange(range) {
  */
 class LspClient {
   constructor(options = {}) {
-    this.url = options.url ?? "ws://localhost:4000/socket/websocket?vsn=2.0.0";
+    this.url = options.url ?? "ws://localhost:7000/socket/websocket?vsn=2.0.0";
     this.topic = options.topic ?? "lsp:session";
     this.rootUri = options.rootUri ?? "file:///project/path";
     this.capabilities = options.capabilities ?? {};
@@ -325,4 +325,4 @@ async function connectLSP(editor, options = {}) {
   return client;
 }
 
-module.exports = { LspClient, monacoRangeToLspRange, createLspClient, connectLSP };
+export { LspClient, monacoRangeToLspRange, createLspClient, connectLSP };

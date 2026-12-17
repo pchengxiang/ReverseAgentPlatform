@@ -1,7 +1,6 @@
 // src/monaco_lsp_adapter.js
 import * as monaco from "monaco-editor";           // ← 必須 import，才能用 MarkerSeverity
-import LspClientModule from "./lsp_client.js";
-const { LspClient } = LspClientModule;
+import { LspClient } from "./lsp_client.js";
 
 function normalizeUri(uri) {
   if (!uri) return "";
@@ -29,7 +28,7 @@ export async function bindLspToMonaco(editor, options = {}) {
 
   // ── 1. 建立客戶端並連線 ──────────────────────────────────────
   const client = new LspClient({
-    url:          options.url      ?? "ws://localhost:4000/socket/websocket?vsn=2.0.0",
+    url:          options.url      ?? "ws://localhost:/socket/websocket?vsn=2.0.0",
     rootUri:      options.rootUri  ?? "file:///workspace",
     capabilities: options.capabilities ?? {},
     WebSocketImpl: options.WebSocketImpl,

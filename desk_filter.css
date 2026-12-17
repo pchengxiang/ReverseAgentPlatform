@@ -187,6 +187,14 @@
     border-radius: 5px;
 }
 
+#page-auto .filter-toggle {
+    display: block;
+    padding: 12px;
+    margin: 10px 0;
+    background: #343538;
+    border-radius: 5px;
+}
+
 .filter-hint {
     margin-top: 20px;
 }
@@ -204,6 +212,10 @@
 
 .preview-allowed {
     color: #75c995;
+}
+
+.preview-auto {
+    color: #e0c477;
 }
 
 .preview-denied {

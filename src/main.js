@@ -43,7 +43,7 @@ end`,
 let lspClient = null;
 
 export const lspReady = bindLspToMonaco(editor, {
-  url:      "ws://localhost:4000/socket/websocket?vsn=2.0.0",
+  url:      "ws://localhost:7000/socket/websocket?vsn=2.0.0",
   rootUri:  "file:///workspace",
 })
   .then(({ client, dispose }) => {

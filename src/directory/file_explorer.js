@@ -2,9 +2,10 @@ import { openFile } from "../editor/editor.js";
 import { setProjectFiles } from "../desk/desk_filter.js";
 import {
     addDeskReference,
-    clearDeskReferences,
+    createDeskButton,
     isDeskMode,
-    renderDesk
+    renderDesk,
+    syncDeskWithProjectFiles
 } from "../desk/desk_file.js";
 import { deleteProjectFile } from "./load_project.js";
 
@@ -29,12 +30,11 @@ export function showFileNotice(message) {
 
 /**
  * 顯示專案檔案樹，並更新篩選器可用的相對路徑清單。
- * 傳入新專案時會清空舊工作桌的檔案參考，避免跨專案殘留。
+ * 工作桌清單會依專案名稱保留或清除，並在檔案樹更新後接回本機 handle。
  */
-export function renderFileExplorer(directory = null) {
+export function renderFileExplorer(directory = null, _options = {}) {
     if (directory) {
         projectTree = directory;
-        clearDeskReferences();
     } else {
         directory = projectTree;
     }
@@ -47,6 +47,7 @@ export function renderFileExplorer(directory = null) {
     }
 
     setProjectFiles(files);
+    syncDeskWithProjectFiles(files, directory.name);
     fileTree.replaceChildren(createDirectoryElement(directory, "", true));
 
     if (isDeskMode()) renderDesk();
@@ -122,6 +123,8 @@ function createDirectoryElement(item, parentPath, isProjectRoot = false) {
         const path = parentPath
             ? `${parentPath}/${item.name}`
             : item.name;
+
+        row.appendChild(createDeskButton(path, { ...item, path }));
 
         row.title = eventTitle(path);
         row.addEventListener("click",async event => {

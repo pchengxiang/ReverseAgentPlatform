@@ -53,7 +53,11 @@
                 開啟專案
             </button>
         </div>
-        <small class="explorer-shortcut">Shift+左鍵加入工作桌</small>
+        <small class="explorer-shortcut">可使用按鈕或 Shift+左鍵加入工作桌</small>
+        <div id="projectResume" class="project-resume hidden" role="status" aria-live="polite">
+            <span id="projectResumeName" class="project-resume-name">上次專案</span>
+            <button id="restoreProject" type="button" title="重新授權並開啟上次的專案資料夾">接續開啟</button>
+        </div>
         <p id="fileNotice" class="file-notice hidden" role="status" aria-live="polite"></p>
 
         <div id="fileTree" class="file-tree">
@@ -62,8 +66,20 @@
             </div>
         </div>
         <section id="deskView" class="desk-view hidden" aria-label="工作桌">
-            <div class="desk-view-header"><strong>工作桌</strong><span id="deskFileCount">0 個參考檔案</span></div>
-            <p class="desk-hint">檔案櫃按 Shift+左鍵加入；工作桌按 Shift+左鍵移出。一般左鍵會在編輯器開啟檔案。</p>
+            <div class="desk-view-header">
+                <strong>工作桌</strong>
+                <div class="desk-header-actions">
+                    <span id="deskFileCount">Agent 可修改：0 個檔案</span>
+                    <button id="saveDesk" class="desk-save-btn" type="button" title="儲存工作桌清單，並將目前編輯檔案寫回磁碟">儲存</button>
+                </div>
+            </div>
+            <p class="desk-hint">可讀整個專案；只可修改工作桌上的檔案。</p>
+            <div class="desk-index-controls">
+                <strong>問答索引</strong>
+                <span id="deskIndexedCount">已索引 0 檔</span>
+                <span id="aiIndexStatus" class="ai-index-status" role="status" aria-live="polite">工作桌沒有可索引的檔案</span>
+                <button id="aiRebuildIndex" class="ai-mini-btn" type="button" disabled>重建索引</button>
+            </div>
             <div id="deskFiles" class="desk-files"></div>
         </section>
         <!-- 檔案管理/Agent操作面板 -->
@@ -74,6 +90,11 @@
     <main>
         <div></div>
         <section class="editor">
+            <div class="editor-file-bar" role="status" aria-live="polite">
+                <span id="editorProjectName">尚未開啟專案</span>
+                <span class="editor-file-divider" aria-hidden="true">/</span>
+                <span id="editorFilePath">範例預覽</span>
+            </div>
             <div id="monaco-editor"></div>
         <!-- 程式碼編輯器 -->
         </section>
@@ -81,20 +102,104 @@
         <div class="vertical-resizer"></div>
 
          <section class="output">
-            <nav>
-                <div>Terminal</div>
-                <div>Output</div>
+            <nav class="output-tabs" role="tablist" aria-label="下方工作區分頁">
+                <button class="output-tab is-active" type="button" data-output-tab="chat" role="tab" aria-selected="true">AI 對話</button>
+                <button class="output-tab" type="button" data-output-tab="terminal" role="tab" aria-selected="false">Terminal</button>
+                <button class="output-tab" type="button" data-output-tab="output" role="tab" aria-selected="false">Output</button>
+                <button id="aiClearChat" class="ai-icon-btn output-clear-btn" type="button" title="清空對話" aria-label="清空對話">清空</button>
             </nav>
-            <!-- 終端/output -->
+            <div class="output-panels">
+                <div id="outputTabChat" class="output-panel is-active" role="tabpanel">
+                    <div id="aiMessages" class="ai-messages" aria-live="polite">
+                        <article class="ai-message assistant">
+                <div class="ai-message-body">已就緒。Agent 可使用現有工具加入工作桌檔案；新檔會依自動導入規則直接寫入並加入工作桌。</div>
+                        </article>
+                    </div>
+                </div>
+                <div id="outputTabTerminal" class="output-panel" role="tabpanel">
+                    <div class="terminal-app">
+                        <div class="terminal-toolbar">
+                            <span id="terminalStatus" class="terminal-status" data-mode="offline">待連線</span>
+                            <span id="terminalCwd" class="terminal-cwd" title="">—</span>
+                            <div class="terminal-actions">
+                                <button id="terminalClear" class="terminal-btn" type="button">清空</button>
+                                <button id="terminalStop" class="terminal-btn" type="button" disabled>停止</button>
+                                <button id="terminalReconnect" class="terminal-btn" type="button">重連</button>
+                            </div>
+                        </div>
+                        <pre id="terminalOutput" class="terminal-output" role="log" aria-live="polite" aria-label="Terminal 輸出"></pre>
+                        <form id="terminalForm" class="terminal-input-row" autocomplete="off">
+                            <span id="terminalPrompt" class="terminal-prompt">$</span>
+                            <input id="terminalInput" class="terminal-input" type="text" autocomplete="off" spellcheck="false" placeholder="輸入指令，例如 mix compile / mix test" aria-label="Terminal 指令">
+                        </form>
+                    </div>
+                </div>
+                <div id="outputTabOutput" class="output-panel" role="tabpanel">
+                    <p class="empty-project">Output 記錄區已就緒。</p>
+                </div>
+            </div>
          </section>
     </main>
     <aside id="aiPanel" class="ai-panel hidden" aria-label="AI 輔助面板">
         <div class="ai-panel-header">
-            <span>AI 工作區</span>
-            <button id="closeAiPanel" class="ai-panel-close" type="button" title="關閉" aria-label="關閉 AI 面板">×</button>
+            <span class="ai-panel-title">AI 工作區</span>
+            <div class="ai-header-actions">
+                <button id="aiToggleSettings" class="ai-icon-btn" type="button" title="AI 設定" aria-label="開啟或收合 AI 設定" aria-expanded="false">⚙</button>
+                <button id="closeAiPanel" class="ai-icon-btn ai-panel-close" type="button" title="關閉" aria-label="關閉 AI 面板">×</button>
+            </div>
         </div>
         <div class="ai-panel-body">
-            <p class="empty-project">右側 AI 面板已就緒，之後可於此接入工作桌上下文與任務功能。</p>
+            <section id="aiSettingsDrawer" class="ai-config hidden" aria-label="AI 設定">
+                <div class="ai-config-head">
+                    <span class="ai-config-title">AI 設定</span>
+                </div>
+                <div class="ai-config-grid">
+                    <label class="ai-field-wide">Gemini API Key
+                        <input id="aiApiKey" type="password" autocomplete="off" placeholder="AIza...（僅儲存在此瀏覽器）">
+                    </label>
+                    <label>問答模型
+                        <input id="aiModel" list="geminiChatModels" type="text" spellcheck="false" placeholder="gemini-3.5-flash-lite">
+                    </label>
+                    <strong class="ai-field-wide">Agent 執行器</strong>
+                    <p class="ai-field-wide ai-scope-hint" id="aiAgentExecutor">使用問答模型設定的同一模型，透過工具呼叫執行任務。</p>
+                    <strong class="ai-field-wide">索引方式</strong>
+                    <label>Embedding 模型
+                        <input id="aiEmbeddingModel" list="geminiEmbeddingModels" type="text" spellcheck="false" placeholder="gemini-embedding-001">
+                    </label>
+                    <label class="ai-check-field">
+                        <input id="aiUseEmbeddings" type="checkbox" checked>
+                        使用 Gemini Embeddings（關閉時改用本地 BM25）
+                    </label>
+                </div>
+                <div class="ai-config-actions">
+                    <button id="aiSaveSettings" class="ai-mini-btn ai-btn-primary" type="button">儲存設定</button>
+                    <span id="aiSettingsHint" class="ai-settings-hint"></span>
+                </div>
+            </section>
+            <datalist id="geminiChatModels">
+                <option value="gemini-3.5-flash-lite"></option>
+                <option value="gemini-2.5-flash"></option>
+                <option value="gemini-2.5-pro"></option>
+                <option value="gemini-2.5-flash-lite"></option>
+                <option value="gemini-2.0-flash"></option>
+            </datalist>
+            <datalist id="geminiEmbeddingModels">
+                <option value="gemini-embedding-001"></option>
+                <option value="text-embedding-004"></option>
+            </datalist>
+
+            <form id="aiComposer" class="ai-composer">
+                <textarea id="aiQuestion" rows="2" placeholder="下達 Antigravity Agent 任務，例如：修改目前模組或新增測試檔案…" aria-label="向 AI 工作區提問"></textarea>
+                <div class="ai-composer-footer">
+                    <div class="ai-mode-switch" role="group" aria-label="AI 模式">
+                        <button id="aiModeAgent" class="ai-mode-btn is-active" type="button" data-mode="agent" title="可使用工具讀寫編輯器與建立檔案">Agent</button>
+                        <button id="aiModeAsk" class="ai-mode-btn" type="button" data-mode="ask" title="只根據工作桌回答問題，不修改程式碼">問答</button>
+                    </div>
+                    <span id="aiModelLabel" class="ai-model-label">未設定</span>
+                    <button id="aiOpenSettings" class="ai-mini-btn hidden" type="button">前往設定</button>
+                    <button id="aiSend" type="submit">送出</button>
+                </div>
+            </form>
         </div>
     </aside>
     <footer>
@@ -111,6 +216,7 @@
                 <nav class="filter-sidebar" aria-label="篩選設定">
                     <button class="filter-nav active" data-tab="rules" type="button">黑白名單</button>
                     <button class="filter-nav" data-tab="syntax" type="button">語法控制</button>
+                    <button class="filter-nav" data-tab="auto" type="button">自動導入</button>
                     <button class="filter-nav" data-tab="preview" type="button">檔案預覽</button>
                     <button class="filter-nav" data-tab="output" type="button">引用內容</button>
                 </nav>
@@ -128,7 +234,16 @@
                         <div id="syntaxRules" class="rule-list"></div>
                         <div class="rule-add"><input id="syntaxInput" placeholder="副檔名，例如：ex"><button id="addSyntax" type="button">＋</button></div>
                     </section>
-                    <section id="page-preview" class="filter-page"><h3>篩選結果</h3><p>預覽哪些檔案符合加入條件；符合的檔案仍需以 Shift+左鍵手動加入工作桌。</p><div id="policyPreview"></div></section>
+                    <section id="page-auto" class="filter-page">
+                        <h3>AI 自動導入工作桌</h3>
+                        <p>AI 產生的程式碼若通過工作桌黑白名單與語法，並符合下列自動導入規則，會直接加入工作桌；未通過的檔案不會被 AI 寫入。</p>
+                        <label class="filter-toggle"><input id="autoImportEnabled" type="checkbox" checked> 啟用 AI 自動導入</label>
+                        <h3>自動導入路徑</h3>
+                        <p>留空表示所有通過工作桌篩選的檔案都會自動導入。支援 glob：*、**、?</p>
+                        <div id="autoImportRules" class="rule-list"></div>
+                        <div class="rule-add"><input id="autoImportInput" placeholder="例如：lib/** 或 test/**"><button id="addAutoImport" type="button">＋</button></div>
+                    </section>
+                    <section id="page-preview" class="filter-page"><h3>篩選結果</h3><p>預覽哪些檔案符合加入條件；自動導入的檔案會由 AI 直接加入工作桌，其餘仍需以 Shift+左鍵手動加入。</p><div id="policyPreview"></div></section>
                     <section id="page-output" class="filter-page">
                         <h3>工作桌檔案引用</h3><p>控制工作桌對檔案提供的引用資訊。</p>
                         <label><input id="outputReference" type="checkbox"> 顯示檔案路徑引用</label>
@@ -142,8 +257,9 @@
         </section>
     </div>
 
-    <script type="module" src="./src/lsp_client_test.js"></script>
     <script type="module" src="./src/workspace_menu.js"></script>
+    <script type="module" src="./src/ai/ai_panel.js"></script>
+    <script type="module" src="./src/terminal/terminal.js"></script>
     <script type="module" src="./src/directory/load_project.js"></script>
     <script type="module" src="./src/resize_window.js"></script>
 </body>
